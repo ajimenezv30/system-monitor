@@ -1,5 +1,7 @@
-#system-monitor
-A small Bash script that logs disk usage, memory usage and CPU load average with a timestamp. Built on Ubuntu 26.04 while learning Linux.
+# system-monitor
+
+A small Bash tool that logs disk usage, memory usage, CPU load and CPU temperature with a timestamp, and flags an `ALERT` when a value passes its threshold. Built on Ubuntu 26.04 while learning Linux.
+
 ## Usage
 
     chmod +x monitor.sh
@@ -7,18 +9,32 @@ A small Bash script that logs disk usage, memory usage and CPU load average with
 
 Each run prints one line and appends it to `monitor.log`:
 
-    2026-12-22 20:23:18 | disk: 8% | mem: 2236/6651 MB | load: 0.11, 0.08, 0.07
+    2026-12-22 21:18:32 | disk: 8% | mem: 3082/6651 MB | load: 0.18, 0.29, 0.27 | temp: +38.5°C | OK
+
+## Thresholds
+
+Defaults are disk 80%, memory 85% and CPU temperature 80°C. Override them per run:
+
+    DISK_MAX=5 ./monitor.sh
+
+which logs `| ALERT: disk` when a value is exceeded.
+
+## Run automatically
+
+Add this line with `crontab -e` to log every minute:
+
+    * * * * * cd /path/to/system-monitor && ./monitor.sh > /dev/null
 
 ## How it works
 
-- `df` reads disk usage of `/`
-- `free` reads memory usage
-- `uptime` reads the load average
-- `awk` extracts the values and `tee -a` prints and appends to the log
+- `df`, `free` and `uptime` read disk, memory and load
+- `sensors` (from `lm-sensors`) reads the CPU temperature
+- `awk` extracts the values and `if` compares them with the thresholds
+- `tee -a` prints the line and appends it to the log
 
 ## Roadmap
 
-- [x] Run automatically with cron or a systemd timer
+- [x] Run automatically with cron
 - [x] Add temperature reading
-- [ ] Add alerts when usage passes a threshold
+- [x] Add alerts when usage passes a threshold
 - [ ] Add ESP32 sensor data over WiFi
