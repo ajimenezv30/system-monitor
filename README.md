@@ -18,7 +18,7 @@ Each run prints one line and appends it to `monitor.log`:
 
 ## Roadmap
 
-- [ ] Run automatically with cron or a systemd timer
+- [x] Run automatically with cron or a systemd timer
 - [ ] Add temperature reading
 - [ ] Add alerts when usage passes a threshold
 - [ ] Add ESP32 sensor data over WiFi
