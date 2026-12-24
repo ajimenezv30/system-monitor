@@ -70,3 +70,10 @@ Output:
 - [x] Run the MQTT logger as a systemd service
 - [ ] MQTT authentication
 - [ ] External sensor (BME280 or DHT22)
+
+## Network note
+
+The broker host needs a stable IP, because the ESP32 connects to it by address. If your router supports DHCP reservations, reserve the IP there. Otherwise set a static IP on the host with NetworkManager:
+
+    nmcli connection modify "<wifi-name>" ipv4.method manual ipv4.addresses 192.168.0.102/24 ipv4.gateway 192.168.0.1 ipv4.dns "192.168.0.1,8.8.8.8"
+    nmcli connection up "<wifi-name>"
