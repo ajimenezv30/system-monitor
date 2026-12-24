@@ -1,0 +1,15 @@
+[Unit]
+Description=MQTT logger for ESP32 temperature readings
+After=network.target mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=andres
+WorkingDirectory=/home/andres/proyectos/system-monitor
+ExecStart=/home/andres/proyectos/system-monitor/mqtt-logger.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
