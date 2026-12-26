@@ -38,7 +38,7 @@ Requirements: `mosquitto` and `mosquitto-clients`.
 
     sudo apt install mosquitto mosquitto-clients
     chmod +x mqtt-logger.sh
-    ./mqtt-logger.sh
+    MQTT_USER=logger MQTT_PASS=your-password ./mqtt-logger.sh
 
 Output:
 
@@ -68,7 +68,7 @@ Output:
 - [x] Add alerts when usage passes a threshold
 - [x] Add ESP32 sensor data over WiFi and MQTT
 - [x] Run the MQTT logger as a systemd service
-- [ ] MQTT authentication
+- [x] MQTT authentication
 - [ ] External sensor (BME280 or DHT22)
 
 ## Network note
@@ -77,3 +77,23 @@ The broker host needs a stable IP, because the ESP32 connects to it by address. 
 
     nmcli connection modify "<wifi-name>" ipv4.method manual ipv4.addresses 192.168.0.102/24 ipv4.gateway 192.168.0.1 ipv4.dns "192.168.0.1,8.8.8.8"
     nmcli connection up "<wifi-name>"
+
+## MQTT authentication
+
+The broker rejects anonymous clients. Create one user per client (`-c` creates the file, so use it only for the first user):
+
+    sudo mosquitto_passwd -c /etc/mosquitto/passwd esp32
+    sudo mosquitto_passwd /etc/mosquitto/passwd logger
+
+`/etc/mosquitto/conf.d/lan.conf`:
+
+    listener 1883
+    allow_anonymous false
+    password_file /etc/mosquitto/passwd
+
+`mqtt-logger.sh` reads `MQTT_USER` and `MQTT_PASS` from the environment. For the systemd service, keep them in a root-only file that the unit loads with `EnvironmentFile`:
+
+    printf 'MQTT_USER=logger\nMQTT_PASS=<password>\n' | sudo tee /etc/mqtt-logger.env > /dev/null
+    sudo chmod 600 /etc/mqtt-logger.env
+
+This file lives outside the repository and must never be committed.

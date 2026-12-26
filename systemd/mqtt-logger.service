@@ -6,6 +6,7 @@ Wants=mosquitto.service
 [Service]
 Type=simple
 User=andres
+EnvironmentFile=/etc/mqtt-logger.env
 WorkingDirectory=/home/andres/proyectos/system-monitor
 ExecStart=/home/andres/proyectos/system-monitor/mqtt-logger.sh
 Restart=always
